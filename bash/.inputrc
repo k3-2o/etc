@@ -1,0 +1,12 @@
+# Make Tab show all options immediately on the first tap
+set show-all-if-ambiguous on
+
+# If there are many options, don't ask "Display all 151 possibilities?"
+set completion-query-items 200
+
+# Make the list ignore capital letters (git CO -> git commit)
+set completion-ignore-case on
+
+# This is the magic: Use a menu you can cycle through with Tab!
+"\t": menu-complete
+"\e[Z": menu-complete-backward

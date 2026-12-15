@@ -1,0 +1,9 @@
+[opener]
+edit = [
+    { run = 'nvim "$@"', block = true, desc = "Edit" }
+]
+
+[preview]
+image_preview_delay = 10
+# This tells Yazi to use the "Projector" we just installed
+preview_proto = "ueberzug"

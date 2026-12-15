@@ -1,0 +1,9 @@
+# Increase timeout from 500ms to 1000ms (1 second)
+command_timeout = 1000
+scan_timeout = 1000
+
+[nodejs]
+disabled = true
+
+[bun]
+disabled = true
