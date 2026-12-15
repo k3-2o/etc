@@ -1,0 +1,24 @@
+# machine-local overrides (sourced by .zshrc, never committed)
+.zshrc.local
+
+# editor/backup droppings
+*.bak
+*.orig
+*.rej
+*~
+.sw?
+.swo
+
+# secrets — never in a dotfiles repo
+.netrc
+.npmrc
+token
+auth.json
+*.pem
+*.key
+.env
+secrets*
+
+# OS noise
+.DS_Store
+Thumbs.db
