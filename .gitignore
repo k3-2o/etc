@@ -1,7 +1,4 @@
-# machine-local overrides (sourced by .zshrc, never committed)
-.zshrc.local
-
-# editor/backup droppings
+# editor droppings
 *.bak
 *.orig
 *.rej
@@ -18,7 +15,3 @@ auth.json
 *.key
 .env
 secrets*
-
-# OS noise
-.DS_Store
-Thumbs.db

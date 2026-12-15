@@ -3,7 +3,7 @@ export PATH="$HOME/.cargo/bin:/usr/local/bin:$PATH"
 
 # 2. THE SHELL ENGINE (Make Tab menus actually look clean)
 autoload -Uz compinit && compinit
-zstyle ':completion:*' menu select   # This is the "Carapace Fix"
+zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' # Case-insensitive Tab
 
 # 3. STARSHIP (The prompt you love)
@@ -28,10 +28,6 @@ alias update-just='curl -LsSf https://just.systems/install.sh | bash -s -- --to 
 # 5. FZF INTEGRATION (The magic search)
 # This pulls the fzf logic into Zsh
 [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
-
-# 6. CARAPACE (The smart completions)
-export CARAPACE_BRIDGES="zsh,fish,bash,inshellisense"
-source <(carapace _carapace zsh)
 
 # --- HISTORY SETTINGS ---
 # Where the history is saved

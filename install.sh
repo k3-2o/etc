@@ -11,6 +11,11 @@ command -v stow >/dev/null || {
 ln -sfn ../../scripts/pre-commit .git/hooks/pre-commit
 echo "hook installed: scripts/pre-commit"
 
+# shared dirs stay real; stow must never fold them
+for d in .config .pi/agent .config/opencode; do
+  mkdir -p "$HOME/$d"
+done
+
 backup_dir="$HOME/etc-backup-$(date +%Y%m%d-%H%M%S)"
 backed_up=0
 
@@ -25,7 +30,7 @@ for pkg in */; do
   while IFS= read -r file; do
     rel="${file#"$pkg"/}"
     target="$HOME/$rel"
-    if [ -e "$target" ] && [ ! -L "$target" ]; then
+    if [ -e "$target" ] && [ "$(readlink -f "$target")" != "$(readlink -f "$file")" ]; then
       mkdir -p "$backup_dir/$(dirname "$rel")"
       mv "$target" "$backup_dir/$rel"
       echo "backed up: $rel"

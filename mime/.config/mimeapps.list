@@ -4,7 +4,6 @@ application/x-shellscript=org.x.editor.desktop;
 text/html=nvim.desktop;
 
 [Default Applications]
-x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 text/english=nvim.desktop
 text/plain=nvim.desktop
 text/x-makefile=nvim.desktop

@@ -13,14 +13,17 @@ for pkg in */; do
   while IFS= read -r file; do
     rel="${file#"$pkg"/}"
     target="$HOME/$rel"
-    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+    src="$(readlink -f "$file")"
+    dst="$(readlink -f "$target" 2>/dev/null || true)"
+
+    if [ -z "$dst" ]; then
       echo "BROKEN: $rel (target missing)"
       problems=$((problems + 1))
-    elif [ ! -L "$target" ]; then
-      echo "REVIVED: $rel (real file replaced the symlink)"
-      problems=$((problems + 1))
-    elif [ "$(readlink -f "$target")" != "$(readlink -f "$file")" ]; then
+    elif [ "$dst" != "$src" ] && [ -L "$target" ]; then
       echo "HIJACKED: $rel -> $(readlink "$target")"
+      problems=$((problems + 1))
+    elif [ "$dst" != "$src" ]; then
+      echo "REVIVED: $rel (real file replaced the symlink)"
       problems=$((problems + 1))
     fi
   done < <(find "$pkg" -type f)
