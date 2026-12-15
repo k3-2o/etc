@@ -1,0 +1,46 @@
+{
+  "lastChangelogVersion": "1.10.0",
+  "tuiMode": "fullscreen",
+  "defaultProvider": "freeinference",
+  "defaultModel": "qwen4-35b-a3b",
+  "hideThinkingBlock": true,
+  "packages": [
+    "npm:pi-context-view",
+    "../../.workspaces/projects/agent.d/packages/pi-wsearch",
+    "../../.workspaces/projects/agent.d/packages/pi-AskUserQuestion",
+    "../../.workspaces/projects/agent.d/packages/pi-semantic-edit",
+    "../../.workspaces/projects/agent.d/packages/pi-shake",
+    "../../.workspaces/projects/agent.d/packages/pi-secrets",
+    "../../.workspaces/projects/agent.d/packages/pi-move"
+  ],
+  "cacheWarming": "streaming",
+  "quietStartup": false,
+  "shake": {
+    "profile": "aggressive"
+  },
+  "defaultTools": [
+    "+codemode"
+  ],
+  "codemode": {
+    "mode": "on"
+  },
+  "doubleEscapeAction": "tree",
+  "fullscreenCopyOnSelect": true,
+  "secrets": {
+    "enabled": false
+  },
+  "steeringMode": "one-at-a-time",
+  "extensions": [
+    "-builtin:mcp"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"../../.workspaces/projects/pi/pi-secrets\",\"scope\":\"user\"}": "0.5.0",
+    "{\"source\":\"../../.workspaces/projects/pi/pi-wsearch\",\"scope\":\"user\"}": "0.7.0",
+    "{\"source\":\"../../.workspaces/projects/pi/pi-context-view\",\"scope\":\"user\"}": "0.7.2",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.9.0",
+    "{\"source\":\"../../.workspaces/projects/agent.d/packages/pi-wsearch\",\"scope\":\"user\"}": "0.7.0",
+    "{\"source\":\"../../.workspaces/projects/agent.d/packages/pi-secrets\",\"scope\":\"user\"}": "0.5.0"
+  },
+  "defaultThinkingLevel": "high",
+  "deviceId": "1d1c1381-e1d9-4ae1-a129-744c595bddb0"
+}
