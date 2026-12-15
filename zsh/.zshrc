@@ -82,8 +82,6 @@ export ANDROID_HOME="$HOME/Android"
 export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
 export PATH="$PATH:$ANDROID_HOME/platform-tools"
 export PATH="$PATH:$HOME/.local/zig"
-# opencode
-export PATH=/home/k2/.opencode/bin:$PATH
 export KUBECONFIG=~/.kube/config
 
 # Docker reminder — disabled 2026-07-01 (idle RAM: ~139 MB)
