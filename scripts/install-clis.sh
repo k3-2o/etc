@@ -85,7 +85,7 @@ ensure_eget() {
     [ -x "$tmp/eget" ] && mv "$tmp/eget" "$BIN_DIR/eget"
   fi
   rm -rf "$tmp"
-  command -v eget >/dev/null 2>&1 || echo "MANUAL eget: https://github.com/zyedidia/eget"
+  command -v eget >/dev/null 2>&1 || echo "✗ eget: https://github.com/zyedidia/eget"
 }
 
 ensure_webi() {
@@ -105,7 +105,8 @@ ensure_webi
 
 installed=0
 skipped=0
-manual=0
+failed=0
+failures=()
 
 while IFS= read -r line; do
   case "$line" in ''|\#*) continue ;; esac
@@ -161,10 +162,16 @@ while IFS= read -r line; do
   if [ "$ok" -eq 1 ]; then
     installed=$((installed + 1))
   else
-    echo "MANUAL $bin ($line)"
-    manual=$((manual + 1))
+    echo "✗ $bin ($line)"
+    failed=$((failed + 1))
+    failures+=("$bin ($line)")
   fi
 done < "$manifest"
 
 echo
-echo "installed: $installed  skipped: $skipped  manual: $manual"
+echo "installed: $installed  skipped: $skipped  failed: $failed"
+if [ "${#failures[@]}" -gt 0 ]; then
+  echo "✗ failed to install (${#failures[@]}):"
+  printf '  ✗ %s\n' "${failures[@]}"
+  echo "  re-run after fixing clis.txt, or install these by hand"
+fi
