@@ -32,3 +32,6 @@ fi
 # Neovim as default editor
 export EDITOR=nvim
 export VISUAL=nvim
+
+# Generated for envman. Do not edit.
+[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"

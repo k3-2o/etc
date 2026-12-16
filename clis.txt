@@ -3,18 +3,47 @@
 # gh:   latest release binary via eget
 # name: single-name lookup via webi, last resort
 
+# core system
 sys:stow
 sys:git
 sys:zsh
 sys:tmux
-sys:zellij
-sys:ripgrep rg
-gh:sharkdp/bat
-gh:junegunn/fzf
-gh:sharkdp/fd
+
+# terminal and multiplexers
+gh:alacritty/alacritty
+gh:zellij-org/zellij
 gh:yazi-rs/yazi
-gh:neovim/neovim nvim
-gh:antonmedv/fx
-sys:alacritty
+# utilities
+sys:7zip 7z
+sys:ffmpeg
+sys:poppler-utils pdftoppm
+sys:chafa
+
+# fonts
+font:JetBrainsMono
+
+# shell and prompt
 gh:starship/starship
-sys:btop
+gh:eza-community/eza
+
+# search and view
+gh:BurntSushi/ripgrep rg
+gh:sharkdp/fd
+gh:junegunn/fzf
+gh:sharkdp/bat
+gh:charmbracelet/glow
+
+# development
+gh:neovim/neovim nvim
+gh:casey/just
+gh:oven-sh/bun
+# node needs webi: its binaries live on nodejs.org, not GitHub releases
+webi:node@lts node
+
+# agents
+gh:earendil-works/pi pi
+gh:vercel-labs/fx
+
+# monitoring and info
+gh:aristocratos/btop
+gh:fastfetch-cli/fastfetch

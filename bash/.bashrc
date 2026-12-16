@@ -110,3 +110,5 @@ export PATH="$PATH:$HOME/flutter/bin"
 
 # GH token from plain file (avoids keyring unlock prompt after reboot).
 export GH_TOKEN="$(cat "$HOME/.config/gh/token" 2>/dev/null)"
+# Generated for envman. Do not edit.
+[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
