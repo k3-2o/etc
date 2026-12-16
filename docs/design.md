@@ -101,9 +101,12 @@ them is stale; nobody has reconciled which. Fix when it bites.
 `scripts/install-clis.sh` installs the tools named in `clis.txt`. Each line
 picks its install source: `sys:` goes to the distro's own manager (apt, dnf,
 pacman, zypper, apk), `gh:user/repo` goes to eget (latest GitHub release
-binary), and a bare name is a webi lookup. Per tool: skip if already
-installed, try the primary source, fall back to webi, else print MANUAL and
-keep going. The script bootstraps eget and webi itself when missing.
+binary), `app:` installs an application (.deb via apt, or AppImage into
+`~/.local/bin`), `font:` extracts a nerd font into `~/.local/share/fonts`,
+and a bare name is a webi lookup. Per tool: skip if already
+installed, try the primary source, fall back to webi (never for app/font),
+else print MANUAL and keep going. The script bootstraps eget itself when
+missing.
 
 The split mirrors the fold rule: system-adjacent tools stay with the distro;
 fast-moving ones live at the latest official release. The one thing it does

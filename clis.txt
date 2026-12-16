@@ -1,6 +1,8 @@
-# one tool per line:  sys:package [binary]  |  gh:user/repo [binary]  |  name (webi)
+# one tool per line:  sys:pkg [bin] | gh:user/repo [bin] | font:Name | app:user/repo [bin] | name (webi)
 # sys:  the distro's own manager (apt, dnf, pacman...)
 # gh:   latest release binary via eget
+# font: nerd font from ryanoasis/nerd-fonts release
+# app:  application (.deb or AppImage) from its latest release
 # name: single-name lookup via webi, last resort
 
 # core system

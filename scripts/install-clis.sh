@@ -18,6 +18,40 @@ esac
 
 if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 
+ensure_fontdir() {
+  mkdir -p "$HOME/.local/share/fonts"
+}
+
+install_font() {
+  local name="$1" fonts="$HOME/.local/share/fonts"
+  ensure_fontdir
+  if ( cd "$fonts" && eget --all -f '*' -a "$name.zip" ryanoasis/nerd-fonts ); then
+    fc-cache -f "$fonts" >/dev/null 2>&1
+    compgen -G "$fonts/*$name*" >/dev/null
+  fi
+}
+
+install_app() {
+  local spec="$1" tmp
+  tmp="$(mktemp -d)"
+  if (
+    cd "$tmp" \
+      && EGET_BIN="$tmp" eget --download-only -a .deb "$spec" \
+      && deb="$(ls "$tmp"/*.deb 2>/dev/null | head -1)" \
+      && [ -n "$deb" ] \
+      && $SUDO apt install -y "$deb"
+  ); then
+    rm -rf "$tmp"
+    return 0
+  fi
+  rm -rf "$tmp"
+  if EGET_BIN="$BIN_DIR" eget --asset AppImage --to "$BIN_DIR" "$spec"; then
+    chmod +x "$BIN_DIR"/*.AppImage 2>/dev/null || true
+    return 0
+  fi
+  return 1
+}
+
 sys_command() {
   case "$manager" in
     apt) echo apt-get install -y ;;
@@ -81,7 +115,13 @@ while IFS= read -r line; do
   read -r bin _ <<< "$rest"
   [ -n "$bin" ] || bin="${spec##*/}"
 
-  if command -v "$bin" >/dev/null 2>&1; then
+  if [ "$tag" = font ]; then
+    if compgen -G "$HOME/.local/share/fonts/*$bin*" >/dev/null 2>&1; then
+      echo "skip   $bin (font)"
+      skipped=$((skipped + 1))
+      continue
+    fi
+  elif command -v "$bin" >/dev/null 2>&1; then
     echo "skip   $bin"
     skipped=$((skipped + 1))
     continue
@@ -99,13 +139,21 @@ while IFS= read -r line; do
       echo "eget>  $bin"
       EGET_BIN="$BIN_DIR" eget "$spec" && ok=1
       ;;
+    font)
+      echo "font>  $bin"
+      install_font "$spec" && ok=1
+      ;;
+    app)
+      echo "app>   $bin"
+      install_app "$spec" && ok=1
+      ;;
     *)
       echo "webi>  $bin"
       webi "$spec" && ok=1
       ;;
   esac
 
-  if [ "$ok" -ne 1 ] && [ "$tag" != webi ]; then
+  if [ "$ok" -ne 1 ] && [ "$tag" != webi ] && [ "$tag" != font ] && [ "$tag" != app ]; then
     echo "webi>  $bin"
     webi "${spec##*/}" && ok=1
   fi
