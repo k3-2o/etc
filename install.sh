@@ -21,7 +21,7 @@ backed_up=0
 
 for pkg in */; do
   pkg="${pkg%/}"
-  [ "$pkg" = "scripts" ] && continue
+  case "$pkg" in scripts|docs) continue ;; esac
   [ -n "$(find "$pkg" -type f -print -quit)" ] || {
     echo "skip (empty): $pkg"
     continue

@@ -1,0 +1,20 @@
+# one tool per line:  sys:package [binary]  |  gh:user/repo [binary]  |  name (webi)
+# sys:  the distro's own manager (apt, dnf, pacman...)
+# gh:   latest release binary via eget
+# name: single-name lookup via webi, last resort
+
+sys:stow
+sys:git
+sys:zsh
+sys:tmux
+sys:zellij
+sys:ripgrep rg
+gh:sharkdp/bat
+gh:junegunn/fzf
+gh:sharkdp/fd
+gh:yazi-rs/yazi
+gh:neovim/neovim nvim
+gh:antonmedv/fx
+sys:alacritty
+gh:starship/starship
+sys:btop

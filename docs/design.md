@@ -96,6 +96,20 @@ Dropped by usage evidence: helix, doom, fish, ranger, xfce4, btop.
 The `recall` skill has two copies (pi and opencode) that differ. One of
 them is stale; nobody has reconciled which. Fix when it bites.
 
+## Tool installation
+
+`scripts/install-clis.sh` installs the tools named in `clis.txt`. Each line
+picks its install source: `sys:` goes to the distro's own manager (apt, dnf,
+pacman, zypper, apk), `gh:user/repo` goes to eget (latest GitHub release
+binary), and a bare name is a webi lookup. Per tool: skip if already
+installed, try the primary source, fall back to webi, else print MANUAL and
+keep going. The script bootstraps eget and webi itself when missing.
+
+The split mirrors the fold rule: system-adjacent tools stay with the distro;
+fast-moving ones live at the latest official release. The one thing it does
+not do is pin versions or update — re-run to install, upgrade via eget,
+webi, or the distro manager directly.
+
 ## Rules
 
 - No secrets, ever. The repo must not need any.
