@@ -108,6 +108,12 @@ installed, try the primary source, fall back to webi (never for app/font),
 else print MANUAL and keep going. The script bootstraps eget itself when
 missing.
 
+`scripts/update-clis.sh` is the sibling: `--check` compares each tool's
+installed version against its latest release tag, `--update TOOL` and
+`--update-all` upgrade via eget/apt/webi, `--tag TOOL VERSION` pins an exact
+release. Version parsing is best-effort; unparseable formats report
+unknown instead of guessing.
+
 The split mirrors the fold rule: system-adjacent tools stay with the distro;
 fast-moving ones live at the latest official release. The one thing it does
 not do is pin versions or update — re-run to install, upgrade via eget,
