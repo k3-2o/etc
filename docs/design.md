@@ -1,0 +1,104 @@
+# Design
+
+How this repo actually works, and why.
+
+## The model
+
+One source of truth: the repo at `~/etc`. Your home folder holds pointers
+(symlinks) to files and folders inside it. Edit a file from home and you edit
+the repo. Add a file to the repo and it shows up in home.
+
+Two tools do two jobs:
+
+- **git** versions the config. History, rollback, clone to a new machine.
+- **stow** makes the pointers from `$HOME` into the repo.
+
+## The fold rule
+
+A directory in the repo maps to a directory in `$HOME`. Depending on what
+else lives in that home directory, stow either:
+
+- **folds** it — one link to the whole repo folder, so files you add to the
+  repo appear in home automatically, or
+- **keeps it real** — a real folder in home that holds a few file links.
+
+Foldable: folders you own completely — prompts, skills, `~/.config/yazi`.
+Never folded: folders where apps write their own junk — `.config` (every
+program on earth), `.pi/agent` (sessions, auth), `.config/opencode`
+(node_modules, service.json). `install.sh` holds that list:
+
+```bash
+for d in .config .pi/agent .config/opencode; do mkdir -p "$HOME/$d"; done
+```
+
+It is hardcoded on purpose. Whether a directory collects unmanaged junk is
+one bit of real-world knowledge the repo cannot derive: on a fresh machine
+those directories don't exist yet, so no logic can see what will land in
+them. Every dotfiles tool that solves this stores that fact somewhere
+(chezmoi uses `.chezmoi*` files in the repo). We store it as three lines in
+one script. The alternatives were worse:
+
+- `stow --no-folding` — never folds, so adding a prompt or skill means
+  re-running install. Dumb for folders you grow over time.
+- a meta file with the list — same information, more indirection.
+- "self-healing" unfold detection — reacts to junk after it appears;
+  clever, and a worse deal than three hardcoded lines.
+
+## install.sh
+
+Runs on every new machine. In order:
+
+1. Installs the pre-commit hook.
+2. Creates the app-writable dirs (the guard list above) so stow descends
+   into them instead of folding them.
+3. For each package: moves any unmanaged real file it would clobber into
+   `~/etc-backup-<timestamp>/`, then stows it. Idempotent — safe to re-run.
+
+The backup check compares real paths: a target is only backed up when
+`readlink -f target != readlink -f repo file`. It must never treat a file
+reached through a folded link as unmanaged — a previous version did, and
+"the safety net" moved a package's own files out of the repo. See git
+history under `fix(install): never back up files reached through folds`.
+
+## scripts/check-symlinks.sh
+
+Watchdog. Verifies every repo file resolves to the right place in `$HOME`,
+using `readlink -f` so folded links count as intact. Reports:
+
+- `BROKEN` — target missing
+- `REVIVED` — a real file replaced the link
+- `HIJACKED` — link points somewhere other than the repo
+
+Run it when something acts weird. Exits 1 on any drift.
+
+## scripts/pre-commit
+
+Git hook, installed by install.sh, runs on every commit. Scans staged files
+for secret patterns (`auth.json`, private keys, tokens, api keys) and
+validates shell/TOML/JSON syntax. Literal values are flagged; `$VAR` and
+`$(cmd)` references are not.
+
+## Inventory
+
+| package | what it is |
+|---|---|
+| zsh, bash, git, tmux, zellij | shells and multiplexer |
+| alacritty, starship, yazi | terminal + prompt + file manager |
+| gh | github cli config (no token) |
+| pi | this harness's prompts, skills, extensions |
+| opencode | its config, commands, skills, plugins |
+
+Deferred: `nvim/` (complex: plugin state can live inside the config dir).
+Dropped by usage evidence: helix, doom, fish, ranger, xfce4, btop.
+
+## Known drift
+
+The `recall` skill has two copies (pi and opencode) that differ. One of
+them is stale; nobody has reconciled which. Fix when it bites.
+
+## Rules
+
+- No secrets, ever. The repo must not need any.
+- Irreplaceable files go in the repo; regenerable ones get a fetch script
+  (`fetch-themes.sh` for alacritty's 53 MB theme pack).
+- Machine-local overrides (`.zshrc.local`) stay untracked.
