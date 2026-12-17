@@ -78,6 +78,24 @@ for secret patterns (`auth.json`, private keys, tokens, api keys) and
 validates shell/TOML/JSON syntax. Literal values are flagged; `$VAR` and
 `$(cmd)` references are not.
 
+## Scripts
+
+- `install-clis.sh` — installs the tools in `clis.txt` (sys/gh/app/font/webi).
+- `update-clis.sh` — check, update, and pin tool versions.
+- `set-defaults.sh` — machine handshake: editor and terminal slots.
+- `check-symlinks.sh` — verifies every repo file is linked in `$HOME`.
+- `pre-commit` — installed by install.sh; scans staged files for secrets,
+  validates shell/TOML/JSON syntax.
+- `fetch-themes.sh` — clones alacritty themes (53 MB, regenerable, out of git).
+- `fetch-agentd.sh` — clones `agent.d` into `~/.workspaces/projects/agent.d`,
+  runs `bun install`, then wires packages into pi via `pi install` (local
+  paths). Already-wired packages are skipped silently; unwired ones prompt
+  y/N with a description. `--all` wires everything without prompting.
+  "Already wired" comes from `pi list`, pi's own reader of the wiring,
+  not from hand-editing settings.json.
+  The clone is the working copy: edit in place, pi picks changes up on
+  restart. Order matters: pi and bun must exist first (install-clis.sh).
+
 ## Inventory
 
 | package | what it is |
@@ -93,8 +111,17 @@ Dropped by usage evidence: helix, doom, fish, ranger, xfce4, btop.
 
 ## Known drift
 
-The `recall` skill has two copies (pi and opencode) that differ. One of
-them is stale; nobody has reconciled which. Fix when it bites.
+The `recall` skill has two copies (pi and opencode) that differ. Both
+versions are kept on purpose; reconcile only when one becomes the clear
+winner.
+
+## TODO
+
+- Nerd font entry list: add the families actually used once they're chosen.
+- ueberzugpp: possible upstream issue asking for release binaries, so eget
+  can fetch it instead of OBS/compile.
+- More handshake functions in `scripts/set-defaults.sh` get added later on
+  when needed (browser slot is the likely first).
 
 ## Tool installation
 
@@ -118,6 +145,11 @@ The split mirrors the fold rule: system-adjacent tools stay with the distro;
 fast-moving ones live at the latest official release. The one thing it does
 not do is pin versions or update — re-run to install, upgrade via eget,
 webi, or the distro manager directly.
+
+## Machine
+
+Linux Mint 22.2, zsh, 2026-12-15. Scope chosen by shell-history usage, not
+app lists.
 
 ## Rules
 

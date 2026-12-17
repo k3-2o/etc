@@ -12,4 +12,4 @@ fi
 mkdir -p "$(dirname "$themes_dir")"
 git clone --depth 1 "$repo_url" "$themes_dir"
 echo "themes fetched into $themes_dir"
-echo "alacritty.toml imports themes/themes/rose_pine.toml — adjust the import to taste"
+echo "alacritty.toml imports themes/themes/rose_pine.toml : adjust the import to taste"
