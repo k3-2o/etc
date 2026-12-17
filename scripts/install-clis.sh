@@ -96,8 +96,16 @@ ensure_webi() {
   fi
 }
 
-manifest="${1:-clis.txt}"
-[ -f "$manifest" ] || { echo "usage: $0 [clis.txt]" >&2; exit 1; }
+exclude=""
+manifest="clis.txt"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --exclude) shift; exclude="${exclude}${exclude:+,}$1" ;;
+    *) [ -f "$1" ] && manifest="$1" || { echo "unknown flag: $1" >&2; exit 1; } ;;
+  esac
+  shift
+done
+[ -f "$manifest" ] || { echo "usage: $0 [--exclude a,b] [clis.txt]" >&2; exit 1; }
 
 ensure_eget
 ensure_webi
@@ -115,6 +123,12 @@ while IFS= read -r line; do
   spec="${spec#*:}"
   read -r bin _ <<< "$rest"
   [ -n "$bin" ] || bin="${spec##*/}"
+
+  if [ -n "$exclude" ]; then
+    for x in ${exclude//,/ }; do
+      [ "$x" = "$bin" ] && { echo "skip   $bin (excluded)"; skipped=$((skipped + 1)); continue 2; }
+    done
+  fi
 
   if [ "$tag" = font ]; then
     if compgen -G "$HOME/.local/share/fonts/*$bin*" >/dev/null 2>&1; then

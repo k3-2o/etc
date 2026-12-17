@@ -23,12 +23,14 @@ manifest="clis.txt"
 mode="check"
 target=""
 pin=""
+exclude=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) mode="check" ;;
     --update) mode="update"; shift; target="${1:-}" ;;
     --update-all) mode="update-all" ;;
     --tag) mode="tag"; shift; target="${1:-}"; shift; pin="${1:-}" ;;
+    --exclude) shift; exclude="${exclude}${exclude:+,}$1" ;;
     *) [ -f "$1" ] && manifest="$1" || { echo "unknown flag: $1" >&2; exit 1; } ;;
   esac
   shift
@@ -203,6 +205,12 @@ while IFS= read -r line; do
   spec="${spec#*:}"
   read -r bin _ <<< "$rest"
   [ -n "$bin" ] || bin="${spec##*/}"
+
+  if [ -n "$exclude" ]; then
+    for x in ${exclude//,/ }; do
+      [ "$x" = "$bin" ] && continue 2
+    done
+  fi
 
   if { [ "$mode" = update ] || [ "$mode" = tag ]; } && [ "$bin" != "$target" ]; then continue; fi
 
