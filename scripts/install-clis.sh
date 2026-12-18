@@ -26,7 +26,9 @@ install_font() {
   local name="$1" fonts="$HOME/.local/share/fonts"
   ensure_fontdir
   if ( cd "$fonts" && eget --all -f '*' -a "$name.zip" ryanoasis/nerd-fonts ); then
-    fc-cache -f "$fonts" >/dev/null 2>&1
+    if command -v fc-cache >/dev/null 2>&1; then
+      fc-cache -f "$fonts" >/dev/null 2>&1
+    fi
     compgen -G "$fonts/*$name*" >/dev/null
   fi
 }
@@ -116,7 +118,7 @@ skipped=0
 failed=0
 failures=()
 
-while IFS= read -r line; do
+while IFS= read -r line <&3 || [ -n "$line" ]; do
   case "$line" in ''|\#*) continue ;; esac
   read -r spec rest <<< "$line"
   tag="${spec%%:*}"
@@ -131,7 +133,8 @@ while IFS= read -r line; do
   fi
 
   if [ "$tag" = font ]; then
-    if compgen -G "$HOME/.local/share/fonts/*$bin*" >/dev/null 2>&1; then
+    if compgen -G "$HOME/.local/share/fonts/*$bin*" >/dev/null 2>&1 ||
+       compgen -G "$HOME/.fonts/*$bin*" >/dev/null 2>&1; then
       echo "skip   $bin (font)"
       skipped=$((skipped + 1))
       continue
@@ -180,7 +183,7 @@ while IFS= read -r line; do
     failed=$((failed + 1))
     failures+=("$bin ($line)")
   fi
-done < "$manifest"
+done 3< "$manifest"
 
 echo
 echo "installed: $installed  skipped: $skipped  failed: $failed"

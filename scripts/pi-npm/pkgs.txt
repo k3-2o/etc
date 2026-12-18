@@ -1,0 +1,10 @@
+# one npm package name per line; # starts a comment
+# each line installs via: pi install npm:<name>
+@k3_2o/pi-ask-user-question
+@k3_2o/pi-chrollo
+@k3_2o/pi-move
+pi-repl-py
+@k3_2o/pi-secrets
+pi-semantic-edit
+pi-shake
+pi-wsearch

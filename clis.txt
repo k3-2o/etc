@@ -12,9 +12,9 @@ sys:zsh
 sys:tmux
 
 # terminal and multiplexers
-gh:alacritty/alacritty
+sys:alacritty
 gh:zellij-org/zellij
-gh:yazi-rs/yazi
+gh:sxyazi/yazi
 # utilities
 sys:7zip 7z
 sys:ffmpeg
