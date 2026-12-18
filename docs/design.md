@@ -1,19 +1,18 @@
 # Design
 
-How this repo actually works, and why.
+## Model
 
-## The model
+`~/etc` is the source of truth. GNU Stow links files from the repo into `$HOME`; editing a link edits the repo. Git provides history and rollback.
 
-One source of truth: the repo at `~/etc`. Your home folder holds pointers
-(symlinks) to files and folders inside it. Edit a file from home and you edit
-the repo. Add a file to the repo and it shows up in home.
+Stow can link a whole directory as one unit (folding) or keep the home directory real and link files inside it. `install.sh` keeps these app-writable directories real:
 
-Two tools do two jobs:
+- `.config`
+- `.pi/agent`
+- `.config/opencode`
 
-- **git** versions the config. History, rollback, clone to a new machine.
-- **stow** makes the pointers from `$HOME` into the repo.
+Apps write data into these directories, so Stow must not fold them. The list is explicit because a fresh home directory cannot show what apps will write there later.
 
-## The fold rule
+## `install.sh`
 
 A directory in the repo maps to a directory in `$HOME`. Depending on what
 else lives in that home directory, stow either:
@@ -80,48 +79,35 @@ validates shell/TOML/JSON syntax. Literal values are flagged; `$VAR` and
 
 ## Scripts
 
-- `install-clis.sh` — installs the tools in `clis.txt` (sys/gh/app/font/webi).
-- `update-clis.sh` — check, update, and pin tool versions.
-- `set-defaults.sh` — machine handshake: editor and terminal slots.
-- `check-symlinks.sh` — verifies every repo file is linked in `$HOME`.
-- `pre-commit` — installed by install.sh; scans staged files for secrets,
-  validates shell/TOML/JSON syntax.
-- `fetch-themes.sh` — clones alacritty themes (53 MB, regenerable, out of git).
-- `fetch-agentd.sh` — clones `agent.d` into `~/.workspaces/projects/agent.d`,
-  runs `bun install`, then wires packages into pi via `pi install` (local
-  paths). Already-wired packages are skipped silently; unwired ones prompt
-  y/N with a description. `--all` wires everything without prompting.
-  "Already wired" comes from `pi list`, pi's own reader of the wiring,
-  not from hand-editing settings.json.
-  The clone is the working copy: edit in place, pi picks changes up on
-  restart. Order matters: pi and bun must exist first (install-clis.sh).
-
-## Inventory
-
-| package | what it is |
+| Script | Purpose |
 |---|---|
-| zsh, bash, git, tmux, zellij | shells and multiplexer |
-| alacritty, starship, yazi | terminal + prompt + file manager |
-| gh | github cli config (no token) |
-| pi | this harness's prompts, skills, extensions |
-| opencode | its config, commands, skills, plugins |
+| `scripts/install-clis.sh` | Install tools listed in `clis.txt`. |
+| `scripts/update-clis.sh` | Check or update installed tool versions. |
+| `scripts/set-defaults.sh` | Set the system editor and terminal. |
+| `scripts/check-symlinks.sh` | Find missing, replaced, or redirected links. |
+| `scripts/pre-commit` | Check staged files for secrets and syntax errors. |
+| `scripts/fetch-themes.sh` | Clone Alacritty themes into `~/.config/alacritty/themes` (53 MB, outside Git). |
+| `scripts/fetch-agentd.sh` | Clone `agent.d` to `~/.workspaces/projects/agent.d`, install dependencies, and offer unwired packages to `pi install`. `--all` skips prompts. |
 
-Deferred: `nvim/` (complex: plugin state can live inside the config dir).
-Dropped by usage evidence: helix, doom, fish, ranger, xfce4, btop.
+The `agent.d` clone is the working copy; Pi loads local package paths after restart.
 
-## Known drift
+`clis.sh check` verifies tools from `clis.txt` and reports symlink drift: `BROKEN` (missing target), `REVIVED` (link replaced by a real file), or `HIJACKED` (link points elsewhere). It exits nonzero if it finds drift.
 
-The `recall` skill has two copies (pi and opencode) that differ. Both
-versions are kept on purpose; reconcile only when one becomes the clear
-winner.
+The pre-commit hook's secret scan allows environment-variable and command substitutions.
 
-## TODO
+## CLI installation
 
-- Nerd font entry list: add the families actually used once they're chosen.
-- ueberzugpp: possible upstream issue asking for release binaries, so eget
-  can fetch it instead of OBS/compile.
-- More handshake functions in `scripts/set-defaults.sh` get added later on
-  when needed (browser slot is the likely first).
+Each `clis.txt` line selects an install source:
+
+- `sys:` uses the distro package manager.
+- `gh:` downloads a GitHub release binary with `eget`.
+- `app:` installs a release `.deb` or AppImage.
+- `font:` downloads a Nerd Font.
+- A bare name uses `webi`.
+
+`install-clis.sh` skips tools already installed. It tries `webi` as a fallback for `sys:` and `gh:` entries, but not apps or fonts. Each line can name a separate binary for the install check, such as `sys:7zip 7z` or `gh:neovim/neovim nvim`.
+
+`update-clis.sh` checks installed versions against release tags. Use `--update TOOL`, `--update-all`, or `--tag TOOL VERSION` to update or pin a tool. Version parsing is best-effort; unrecognized formats report `unknown`.
 
 ## Tool installation
 
@@ -153,7 +139,6 @@ app lists.
 
 ## Rules
 
-- No secrets, ever. The repo must not need any.
-- Irreplaceable files go in the repo; regenerable ones get a fetch script
-  (`fetch-themes.sh` for alacritty's 53 MB theme pack).
-- Machine-local overrides (`.zshrc.local`) stay untracked.
+- Keep secrets out of the repo.
+- Track irreplaceable files. Fetch regenerable files with scripts.
+- Keep machine-local overrides such as `.zshrc.local` untracked.

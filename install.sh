@@ -3,15 +3,27 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-command -v stow >/dev/null || {
-  echo "stow not found. Install it: sudo apt install stow" >&2
-  exit 1
-}
+# stow is a hard dependency: install it if missing (sudo prompts only if it demands)
+if ! command -v stow >/dev/null; then
+  echo "stow not found, installing..."
+  if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+  case "$(command -v apt-get || command -v dnf || command -v pacman || command -v zypper || command -v apk)" in
+    */apt-get) $SUDO apt-get update -qq && $SUDO apt-get install -y stow ;;
+    */dnf)     $SUDO dnf install -y stow ;;
+    */pacman)  $SUDO pacman -S --noconfirm stow ;;
+    */zypper)  $SUDO zypper --non-interactive install stow ;;
+    */apk)     $SUDO apk add stow ;;
+    *) echo "no supported package manager; install stow manually" >&2; exit 1 ;;
+  esac
+  command -v stow >/dev/null || { echo "stow install failed" >&2; exit 1; }
+fi
 
-ln -sfn ../../scripts/pre-commit .git/hooks/pre-commit
-echo "hook installed: scripts/pre-commit"
+if [ -d .git ]; then
+  ln -sfn ../../scripts/pre-commit .git/hooks/pre-commit
+  echo "hook installed: scripts/pre-commit"
+fi
 
-# shared dirs stay real; stow must never fold them
+# app-writable dirs stay real; stow must never fold them
 for d in .config .pi/agent .config/opencode; do
   mkdir -p "$HOME/$d"
 done

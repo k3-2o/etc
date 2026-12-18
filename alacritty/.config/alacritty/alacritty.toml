@@ -1,25 +1,18 @@
-
-
 [env]
-
 TERM = "xterm-256color"
 
-# ── window ────────────────────────────────────────────────────────────────────
 
 [window]
+decorations  = "None"
+opacity      = 0.92
+blur         = true          # needs a compositor
+padding.x    = 14
+padding.y    = 12
+dynamic_padding = true
 
-opacity      = 0.92          # slight transparency — just enough to feel alive
-blur         = true          # blur behind the window (needs a compositor like picom/hyprland)
-decorations  = "None"        # no title bar — borderless is cleaner
-padding.x    = 14            # breathing room on the sides
-padding.y    = 12            # a touch less top/bottom — feels more intentional
-dynamic_padding = true       # adjust padding so text grid stays perfectly centered
-
-
-# ── font ──────────────────────────────────────────────────────────────────────
 
 [font]
-size         = 7.0           # small = more terminal real estate, less eye travel
+size = 7.0
 
 [font.normal]
 family = "JetBrainsMono Nerd Font"
@@ -27,81 +20,60 @@ style  = "Regular"
 
 [font.bold]
 family = "JetBrainsMono Nerd Font"
-style  = "Bold"              # keeps bold output (git, ls --color) in the right face
+style  = "Bold"
 
 [font.italic]
 family = "JetBrainsMono Nerd Font"
-style  = "Italic"            # vim comments, man pages — stays consistent
+style  = "Italic"
 
 [font.offset]
-x = 0                        # horizontal spacing between characters — 0 is tight and precise
-y = 1                        # adds 1px of line height — just enough to breathe at size 7
+x = 0
+y = 1
 
 [font.glyph_offset]
 x = 0
-y = 0                        # nudge glyph rendering within cell — leave at 0 unless glyphs feel off
+y = 0
 
-
-# ── cursor ────────────────────────────────────────────────────────────────────
 
 [cursor]
 style          = { shape = "Beam", blinking = "On" }
-thickness      = 0.12        # hairline beam — precise without vanishing
-blink_interval = 650         # ms per blink cycle — slightly faster than default, stays lively
-unfocused_hollow = true      # when the window loses focus the cursor goes hollow — elegant tell
+thickness      = 0.12
+blink_interval = 650
+unfocused_hollow = true
 
-
-# ── scrolling ─────────────────────────────────────────────────────────────────
 
 [scrolling]
-history    = 10000           # lines in the scrollback buffer — 10k is plenty for most sessions
-multiplier = 5               # lines per scroll tick — snappy but not chaotic
+history    = 2000   # zellij keeps scrollback; terminal buffer stays small
+multiplier = 2
 
-
-# ── selection ─────────────────────────────────────────────────────────────────
 
 [selection]
-save_to_clipboard   = true   # highlighted text is immediately in your clipboard
-semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
-                             # double-click word boundary — stops at these chars
+save_to_clipboard = true
+semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"  # word boundary
 
-
-# ── mouse ─────────────────────────────────────────────────────────────────────
 
 [mouse]
-hide_when_typing = true      # pointer disappears mid-keystroke, reappears on move
+hide_when_typing = true
 
-
-# ── hints ─────────────────────────────────────────────────────────────────────
-# keyboard-driven URL detection — press the key, pick a hint, open in browser
-
+# URL detection
 [[hints.enabled]]
-command      = { program = "xdg-open" }   # swap for "open" on macOS
+command      = { program = "xdg-open" }
 hyperlinks   = true
 post_processing = true
 persist      = false
 mouse.enabled = true
-binding      = { key = "U", mods = "Control|Shift" }  # Ctrl+Shift+U → pick a URL
+binding      = { key = "U", mods = "Control|Shift" }
 regex        = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`]+"
 
 
-# ── bell ──────────────────────────────────────────────────────────────────────
-
 [bell]
-animation = "EaseOut"            # no visual flash on bell — silence is a feature
+animation = "EaseOut"
 duration  = 0
 
+
 [general]
-# ══════════════════════════════════════════════════════════════════════════════
-#  alacritty.toml — dracula edition
-#  keep it lean, keep it sharp
-# ══════════════════════════════════════════════════════════════════════════════
-
-# pull in the full dracula palette — colors, syntax, cursor, all of it
-import = ["~/.config/alacritty/themes/themes/rose_pine.toml"]
-
-
-# ══════════════════════════════════════════════════════════════════════════════
+# theme
+import = ["~/.config/alacritty/themes/themes/rose_pine_moon.toml"]
 
 [[keyboard.bindings]]
 key = "Return"
