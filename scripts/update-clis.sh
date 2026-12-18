@@ -115,7 +115,7 @@ report() { printf '%-4s %-12s %s\n' "$1" "$2" "$3"; }
 check_bin() {
   local bin="$1" have want
   if ! command -v "$bin" >/dev/null 2>&1; then
-    report missing "$bin" "run install-clis.sh first"
+    report missing "$bin" "run clis.sh install first"
     missing=$((missing + 1))
     return
   fi
@@ -137,7 +137,7 @@ check_bin() {
 update_gh() {
   local bin="$1" have want reason
   if ! command -v "$bin" >/dev/null 2>&1; then
-    report missing "$bin" "run install-clis.sh first"
+    report missing "$bin" "run clis.sh install first"
     missing=$((missing + 1))
     return
   fi
@@ -230,7 +230,7 @@ while IFS= read -r line; do
     app)
       if [ "$mode" = check ]; then
         if ! command -v "$bin" >/dev/null 2>&1; then
-          report missing "$bin" "run install-clis.sh first"
+          report missing "$bin" "run clis.sh install first"
           missing=$((missing + 1))
         elif pkg="$(apt_pkg_of "$bin")" && [ -n "$pkg" ]; then
           apt_check "$pkg" "$bin"
@@ -238,7 +238,7 @@ while IFS= read -r line; do
           report known-skip "$bin" "AppImage, out of band"
         fi
       elif ! command -v "$bin" >/dev/null 2>&1; then
-        report missing "$bin" "run install-clis.sh first"
+        report missing "$bin" "run clis.sh install first"
         missing=$((missing + 1))
       elif pkg="$(apt_pkg_of "$bin")" && [ -n "$pkg" ]; then
         update_sys "$pkg"

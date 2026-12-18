@@ -84,7 +84,6 @@ validates shell/TOML/JSON syntax. Literal values are flagged; `$VAR` and
 | `scripts/install-clis.sh` | Install tools listed in `clis.txt`. |
 | `scripts/update-clis.sh` | Check or update installed tool versions. |
 | `scripts/set-defaults.sh` | Set the system editor and terminal. |
-| `scripts/check-symlinks.sh` | Find missing, replaced, or redirected links. |
 | `scripts/pre-commit` | Check staged files for secrets and syntax errors. |
 | `scripts/fetch-themes.sh` | Clone Alacritty themes into `~/.config/alacritty/themes` (53 MB, outside Git). |
 | `scripts/fetch-agentd.sh` | Clone `agent.d` to `~/.workspaces/projects/agent.d`, install dependencies, and offer unwired packages to `pi install`. `--all` skips prompts. |
@@ -93,7 +92,9 @@ The `agent.d` clone is the working copy; Pi loads local package paths after rest
 
 `clis.sh check` verifies tools from `clis.txt` and reports symlink drift: `BROKEN` (missing target), `REVIVED` (link replaced by a real file), or `HIJACKED` (link points elsewhere). It exits nonzero if it finds drift.
 
-The pre-commit hook's secret scan allows environment-variable and command substitutions.
+`clis.sh check` verifies tools from `clis.txt` and reports symlink drift: `BROKEN` (missing target), `REVIVED` (link replaced by a real file), or `HIJACKED` (link points elsewhere). It exits nonzero if it finds drift.
+
+The pre-commit hook scans staged files for secret patterns and checks shell, TOML, and JSON syntax. It allows environment-variable and command substitutions.
 
 ## CLI installation
 
@@ -105,7 +106,7 @@ Each `clis.txt` line selects an install source:
 - `font:` downloads a Nerd Font.
 - A bare name uses `webi`.
 
-`install-clis.sh` skips tools already installed. It tries `webi` as a fallback for `sys:` and `gh:` entries, but not apps or fonts. Each line can name a separate binary for the install check, such as `sys:7zip 7z` or `gh:neovim/neovim nvim`.
+`clis.sh` skips tools already installed. It tries `webi` as a fallback for `sys:` and `gh:` entries, but not apps or fonts. Each line can name a separate binary for the install check, such as `sys:7zip 7z` or `gh:neovim/neovim nvim`. With no flags it installs and checks; `-i`/`--install` and `-c`/`--check` run one side only.
 
 `update-clis.sh` checks installed versions against release tags. Use `--update TOOL`, `--update-all`, or `--tag TOOL VERSION` to update or pin a tool. Version parsing is best-effort; unrecognized formats report `unknown`.
 

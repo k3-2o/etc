@@ -9,8 +9,7 @@ sudo apt install git
 git clone https://github.com/k3-2o/etc ~/etc
 cd ~/etc
 ./install.sh                  # ensure stow, back up, stow configs
-./scripts/install-clis.sh     # tools from clis.txt
-./scripts/check-symlinks.sh   # verify symlinks
+./scripts/clis.sh             # install + verify tools from clis.txt
 ```
 
 Everything else (packages, scripts, rules, decisions) lives in the
