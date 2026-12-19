@@ -1,9 +1,6 @@
-# one tool per line:  sys:pkg [bin] | gh:user/repo [bin] | font:Name | app:user/repo [bin] | name (webi)
-# sys:  the distro's own manager (apt, dnf, pacman...)
-# gh:   latest release binary via eget
-# font: nerd font from ryanoasis/nerd-fonts release
-# app:  application (.deb or AppImage) from its latest release
-# name: single-name lookup via webi, last resort
+# format:  tag:spec  [bin=name]  [filter=a,b]  [repo=... asset=...]
+# tags:    sys: | gh: | app: | font: | manual: | webi:
+# filter:  passed to eget -a (comma = multiple filters, ^ = anti-match) — stops prompts
 
 # core system
 sys:stow
@@ -13,39 +10,40 @@ sys:tmux
 
 # terminal and multiplexers
 sys:alacritty
-gh:zellij-org/zellij
-gh:sxyazi/yazi
+gh:zellij-org/zellij  filter=zellij-x86_64-unknown-linux-gnu.tar.gz
+gh:sxyazi/yazi  filter=yazi-x86_64-unknown-linux-gnu.zip
+
 # utilities
-sys:7zip 7z
+sys:7zip  bin=7z
 sys:ffmpeg
-sys:poppler-utils pdftoppm
+sys:poppler-utils  bin=pdftoppm
 sys:chafa
 
 # fonts
 font:JetBrainsMono
 
 # shell and prompt
-gh:starship/starship
-gh:eza-community/eza
+gh:starship/starship  filter=starship-x86_64-unknown-linux-gnu.tar.gz
+gh:eza-community/eza  filter=eza_x86_64-unknown-linux-gnu.tar.gz
 
 # search and view
-gh:BurntSushi/ripgrep rg
-gh:sharkdp/fd
+gh:BurntSushi/ripgrep  bin=rg  filter=x86_64-unknown-linux-gnu.tar.gz
+gh:sharkdp/fd  filter=x86_64-unknown-linux-gnu.tar.gz
 gh:junegunn/fzf
-gh:sharkdp/bat
-gh:charmbracelet/glow
+gh:sharkdp/bat  filter=x86_64-unknown-linux-gnu.tar.gz
+gh:charmbracelet/glow  filter=Linux_x86_64.tar.gz,^sbom
 
 # development
-gh:neovim/neovim nvim
+manual:neovim  bin=nvim  repo=neovim/neovim  asset=nvim-linux-x86_64.tar.gz
 gh:casey/just
-gh:oven-sh/bun
+gh:oven-sh/bun  filter=bun-linux-x64.zip
 # node needs webi: its binaries live on nodejs.org, not GitHub releases
-webi:node@lts node
+webi:node@lts  bin=node
 
 # agents
-gh:earendil-works/pi pi
+gh:earendil-works/pi
 gh:vercel-labs/fx
 
 # monitoring and info
 gh:aristocratos/btop
-gh:fastfetch-cli/fastfetch
+gh:fastfetch-cli/fastfetch  filter=fastfetch-linux-amd64-polyfilled.tar.gz

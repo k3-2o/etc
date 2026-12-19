@@ -92,6 +92,17 @@ latest_tag() {
   printf '%s' "$t"
 }
 
+eget_run() {
+  local filter="$1"; shift
+  local -a args=()
+  local f
+  if [ -n "$filter" ]; then
+    local IFS=','
+    for f in $filter; do args+=(-a "$f"); done
+  fi
+  EGET_BIN="$BIN_DIR" eget "${args[@]}" "$@"
+}
+
 sys_upgrade_command() {
   case "$manager" in
     apt) echo apt-get install -y ;;
@@ -145,7 +156,7 @@ update_gh() {
   want="$(latest_tag "$spec")"
 
   if [ "$mode" = tag ]; then
-    if EGET_BIN="$BIN_DIR" eget --tag "$pin" "$spec"; then
+    if eget_run "$filter" --tag "$pin" "$spec"; then
       report done "$bin" "pinned to $pin"
       updated=$((updated + 1))
     else
@@ -162,7 +173,7 @@ update_gh() {
     return
   fi
 
-  if EGET_BIN="$BIN_DIR" eget --upgrade-only "$spec"; then
+  if eget_run "$filter" --upgrade-only "$spec"; then
     report updated "$bin" "$have -> $want"
     updated=$((updated + 1))
   else
@@ -188,6 +199,51 @@ update_sys() {
   fi
 }
 
+update_app_deb() {
+  local bin="$1" tmp deb
+  local -a args=() f
+  if [ -n "$filter" ]; then
+    local IFS=','
+    for f in $filter; do args+=(-a "$f"); done
+  fi
+  tmp="$(mktemp -d)"
+  if ! (
+    cd "$tmp" \
+      && EGET_BIN="$tmp" eget "${args[@]}" --download-only "$spec" \
+      && deb="$(ls "$tmp"/*.deb 2>/dev/null | head -1)" \
+      && [ -n "$deb" ] \
+      && $SUDO apt install -y "$deb"
+  ); then
+    rm -rf "$tmp"
+    report fail "$bin" "release .deb install failed"
+    failures+=("$bin ($line): release .deb install failed")
+    return
+  fi
+  rm -rf "$tmp"
+  report updated "$bin" "via release .deb"
+  updated=$((updated + 1))
+  evict_strays "$bin"
+}
+
+update_manual() {
+  local bin="$1" have want
+  have="$(version_of "$bin")"
+  want="$(latest_tag "$repo")"
+  if [ -n "$want" ] && [ -n "$have" ] && ! newer "$want" "$have"; then
+    report current "$bin" "$have"
+    current=$((current + 1))
+    return
+  fi
+  if manual_install "$spec" "$repo" "$asset" "$bin"; then
+    report updated "$bin" "${have:-absent} -> ${want:-latest}"
+    updated=$((updated + 1))
+    evict_strays "$bin"
+  else
+    report fail "$bin" "manual install failed"
+    failures+=("$bin ($line): manual install failed")
+  fi
+}
+
 update_webi() {
   if webi "$spec" 2>/dev/null; then
     report updated "$bin" "via webi"
@@ -198,12 +254,19 @@ update_webi() {
   fi
 }
 
-while IFS= read -r line; do
+while IFS= read -r line <&3 || [ -n "$line" ]; do
   case "$line" in ''|\#*) continue ;; esac
-  read -r spec rest <<< "$line"
-  tag="${spec%%:*}"
-  spec="${spec#*:}"
-  read -r bin _ <<< "$rest"
+  first="${line%%[[:space:]]*}"
+  rest="${line#"$first"}"
+  tag="${first%%:*}"
+  spec="${first#*:}"
+  bin=""; filter=""
+  for kv in $rest; do
+    case "$kv" in
+      bin=*)    bin="${kv#bin=}" ;;
+      filter=*) filter="${kv#filter=}" ;;
+    esac
+  done
   [ -n "$bin" ] || bin="${spec##*/}"
 
   if [ -n "$exclude" ]; then
@@ -255,11 +318,15 @@ while IFS= read -r line; do
       ;;
     font)
       report known-skip "$bin" "out of band for version tracking"
-      ;;    *)
+      ;;
+    manual)
+      report known-skip "$bin" "manual, out of band"
+      ;;
+    *)
       report unknown "$bin" "source: $tag"
       ;;
   esac
-done < "$manifest"
+done 3< "$manifest"
 
 echo
 echo "checked: $checked  current: $current  behind: $behind  missing: $missing  updated: $updated"

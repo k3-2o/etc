@@ -36,15 +36,24 @@ if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 entries=()
 
 load_entries() {
-  local line spec rest tag bin
+  local line first rest tag spec bin filter repo asset kv
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in ''|\#*) continue ;; esac
-    read -r spec rest <<< "$line"
-    tag="${spec%%:*}"
-    spec="${spec#*:}"
-    read -r bin _ <<< "$rest"
+    first="${line%%[[:space:]]*}"
+    rest="${line#"$first"}"
+    tag="${first%%:*}"
+    spec="${first#*:}"
+    bin=""; filter=""; repo=""; asset=""
+    for kv in $rest; do
+      case "$kv" in
+        bin=*)    bin="${kv#bin=}" ;;
+        filter=*) filter="${kv#filter=}" ;;
+        repo=*)   repo="${kv#repo=}" ;;
+        asset=*)  asset="${kv#asset=}" ;;
+      esac
+    done
     [ -n "$bin" ] || bin="${spec##*/}"
-    entries+=("$tag|$spec|$bin")
+    entries+=("$tag|$spec|$bin|$filter|$repo|$asset")
   done < "$manifest"
 }
 
@@ -121,12 +130,21 @@ install_font() {
   fi
 }
 
+filter_args() {
+  local out="" f
+  if [ -n "$1" ]; then
+    local IFS=','
+    for f in $1; do out+="-a $f " ; done
+  fi
+  printf '%s' "${out%- }"
+}
+
 install_app() {
   local spec="$1" tmp deb
   tmp="$(mktemp -d)"
   if (
     cd "$tmp" \
-      && EGET_BIN="$tmp" eget --download-only -a .deb "$spec" \
+      && EGET_BIN="$tmp" eget --download-only $(filter_args "${filter:-.deb}") "$spec" \
       && deb="$(ls "$tmp"/*.deb 2>/dev/null | head -1)" \
       && [ -n "$deb" ] \
       && $SUDO apt install -y "$deb"
@@ -142,8 +160,47 @@ install_app() {
   return 1
 }
 
+manual_install() {
+  local spec="$1" repo="$2" asset="$3" bin="$4"
+  local url tmp dest found
+  url="$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" \
+    | grep -o "https://[^\"]*$asset" | head -1)"
+  if [ -z "$url" ]; then
+    echo "✗ no asset matching '$asset' in latest release of $repo" >&2
+    return 1
+  fi
+  tmp="$(mktemp -d)"
+  if ! curl -fsSL -o "$tmp/pkg" "$url"; then
+    rm -rf "$tmp"
+    echo "✗ download failed: $url" >&2
+    return 1
+  fi
+  case "$url" in
+    *.zip|*.tar.gz|*.tgz) ;;
+    *)
+      install -m 755 "$tmp/pkg" "$BIN_DIR/$bin"
+      rm -rf "$tmp"
+      return 0
+      ;;
+  esac
+  dest="$HOME/.local/$spec"
+  rm -rf "$dest"
+  mkdir -p "$dest"
+  case "$url" in
+    *.zip) unzip -q "$tmp/pkg" -d "$dest" ;;
+    *) tar -xzf "$tmp/pkg" -C "$dest" ;;
+  esac
+  rm -rf "$tmp"
+  found="$(find "$dest" -type f -name "$bin" -perm -u+x | head -1)"
+  if [ -z "$found" ]; then
+    echo "✗ no executable '$bin' inside $dest" >&2
+    return 1
+  fi
+  ln -sf "$found" "$BIN_DIR/$bin"
+}
+
 install_entry() {
-  local tag="$1" spec="$2" bin="$3" ok=0
+  local tag="$1" spec="$2" bin="$3" filter="$4" repo="$5" asset="$6" ok=0
   case "$tag" in
     sys)
       if [ -n "$manager" ]; then
@@ -153,7 +210,13 @@ install_entry() {
       ;;
     gh)
       echo "eget>  $bin"
-      EGET_BIN="$BIN_DIR" eget "$spec" && ok=1
+      local -a filters=()
+      local f
+      if [ -n "$filter" ]; then
+        local IFS=','
+        for f in $filter; do filters+=(-a "$f"); done
+      fi
+      EGET_BIN="$BIN_DIR" eget "${filters[@]}" "$spec" && ok=1
       ;;
     font)
       echo "font>  $bin"
@@ -163,12 +226,16 @@ install_entry() {
       echo "app>   $bin"
       install_app "$spec" && ok=1
       ;;
+    manual)
+      echo "manual> $bin"
+      manual_install "$spec" "$repo" "$asset" "$bin" && ok=1
+      ;;
     *)
       echo "webi>  $bin"
       webi "$spec" && ok=1
       ;;
   esac
-  if [ "$ok" -ne 1 ] && [ "$tag" != webi ] && [ "$tag" != font ] && [ "$tag" != app ]; then
+  if [ "$ok" -ne 1 ] && [ "$tag" != webi ] && [ "$tag" != font ] && [ "$tag" != app ] && [ "$tag" != manual ]; then
     echo "webi>  $bin"
     webi "${spec##*/}" && ok=1
   fi
@@ -180,12 +247,12 @@ run_install() {
   ensure_webi
   [ -n "$manager" ] && sys_update
 
-  local entry tag spec bin
+  local entry tag spec bin filter repo asset
   local installed=0 skipped=0 failed=0
   local -a failures=()
 
   for entry in "${entries[@]}"; do
-    IFS='|' read -r tag spec bin <<< "$entry"
+    IFS='|' read -r tag spec bin filter repo asset <<< "$entry"
     if is_excluded "$bin"; then
       echo "skip   $bin (excluded)"
       skipped=$((skipped + 1))
@@ -196,7 +263,7 @@ run_install() {
       skipped=$((skipped + 1))
       continue
     fi
-    if install_entry "$tag" "$spec" "$bin"; then
+    if install_entry "$tag" "$spec" "$bin" "$filter" "$repo" "$asset"; then
       installed=$((installed + 1))
     else
       echo "✗ $bin ($tag:$spec)"
@@ -258,9 +325,9 @@ check_links() {
 }
 
 run_check() {
-  local entry tag spec bin missing=0 ok=1
+  local entry tag spec bin filter repo asset missing=0 ok=1
   for entry in "${entries[@]}"; do
-    IFS='|' read -r tag spec bin <<< "$entry"
+    IFS='|' read -r tag spec bin filter repo asset <<< "$entry"
     check_entry "$tag" "$spec" "$bin" || missing=$((missing + 1))
   done
   echo "installed: $((${#entries[@]} - missing))  missing: $missing"
