@@ -140,11 +140,11 @@ filter_args() {
 }
 
 install_app() {
-  local spec="$1" tmp deb
+  local spec="$1" filter="$2" tmp deb
   tmp="$(mktemp -d)"
   if (
     cd "$tmp" \
-      && EGET_BIN="$tmp" eget --download-only $(filter_args "${filter:-.deb}") "$spec" \
+      && EGET_BIN="$tmp" eget --download-only -a "$filter" "$spec" \
       && deb="$(ls "$tmp"/*.deb 2>/dev/null | head -1)" \
       && [ -n "$deb" ] \
       && $SUDO apt install -y "$deb"
@@ -224,7 +224,7 @@ install_entry() {
       ;;
     app)
       echo "app>   $bin"
-      install_app "$spec" && ok=1
+      install_app "$spec" "${filter:-.deb}" && ok=1
       ;;
     manual)
       echo "manual> $bin"

@@ -102,9 +102,9 @@ Each `clis.txt` line is `tag:spec` plus optional `key=value` fields (`bin=`, `fi
 
 - `sys:` uses the distro package manager.
 - `gh:` downloads a GitHub release binary with `eget`; `filter=` is passed to `eget -a` (comma-separated, `^` = anti-match) so multi-asset releases never prompt.
-- `app:` installs a release `.deb` or AppImage.
+- `manual:` downloads a release asset (`repo=` + `asset=`), extracts the whole tree to `~/.local/<spec>`, and symlinks `bin=` into `~/.local/bin` — for tools whose binary needs sibling files.
+- `app:` installs a release `.deb` when upstream publishes one, such as `neovim/neovim-releases`; it falls back to an AppImage when there is no `.deb`.
 - `font:` downloads a Nerd Font.
-- `manual:` downloads a release asset (`repo=` + `asset=`), extracts the whole tree to `~/.local/<spec>`, and symlinks `bin=` into `~/.local/bin` — for tools whose binary needs sibling files, like neovim's runtime.
 - `webi:` uses webi for non-GitHub sources such as node.
 
 `bin=` names the binary to check on PATH; it defaults to the last path segment of the spec. `clis.sh` skips tools already installed. It tries `webi` as a fallback for `sys:` and `gh:` entries, but not apps, fonts, or manual entries. With no flags it installs and checks; `-i`/`--install` and `-c`/`--check` run one side only.

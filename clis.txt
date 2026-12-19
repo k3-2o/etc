@@ -34,7 +34,7 @@ gh:sharkdp/bat  filter=x86_64-unknown-linux-gnu.tar.gz
 gh:charmbracelet/glow  filter=Linux_x86_64.tar.gz,^sbom
 
 # development
-manual:neovim  bin=nvim  repo=neovim/neovim  asset=nvim-linux-x86_64.tar.gz
+app:neovim/neovim-releases  bin=nvim  filter=x86_64.deb,^-puc
 gh:casey/just
 gh:oven-sh/bun  filter=bun-linux-x64.zip
 # node needs webi: its binaries live on nodejs.org, not GitHub releases
@@ -46,4 +46,4 @@ gh:vercel-labs/fx
 
 # monitoring and info
 gh:aristocratos/btop
-gh:fastfetch-cli/fastfetch  filter=fastfetch-linux-amd64-polyfilled.tar.gz
+app:fastfetch-cli/fastfetch  bin=fastfetch  filter=linux-amd64.deb,^polyfilled
