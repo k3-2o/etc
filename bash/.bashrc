@@ -32,5 +32,17 @@ export NODE_OPTIONS="--require=$HOME/.pi/agent/scripts/force-ipv4.cjs"
 # GH token from plain file (avoids keyring unlock prompt after reboot).
 export GH_TOKEN="$(cat "$HOME/.config/gh/token" 2>/dev/null)"
 
+# yazi: q quits into the browsed dir; Q stays
+y() {
+	local tmp cwd
+	tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd < "$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+	command rm -f -- "$tmp"
+}
+yz() { y "$@"; }
+yazi() { y "$@"; }
+
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"

@@ -52,6 +52,18 @@ export PATH="$HOME/.local/go/bin:$HOME/go/bin:$PATH"
 
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
+# yazi: q quits into the browsed dir; Q stays
+y() {
+	local tmp cwd
+	tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd < "$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+	command rm -f -- "$tmp"
+}
+yz() { y "$@"; }
+yazi() { y "$@"; }
+
 # GH token avoids the keyring prompt after reboot.
 export GH_TOKEN="$(cat "$HOME/.config/gh/token" 2>/dev/null)"
 
