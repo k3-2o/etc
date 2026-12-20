@@ -144,7 +144,7 @@ install_app() {
   tmp="$(mktemp -d)"
   if (
     cd "$tmp" \
-      && EGET_BIN="$tmp" eget --download-only -a "$filter" "$spec" \
+      && EGET_BIN="$tmp" eget --download-only $(filter_args "${filter:-.deb}") "$spec" \
       && deb="$(ls "$tmp"/*.deb 2>/dev/null | head -1)" \
       && [ -n "$deb" ] \
       && $SUDO apt install -y "$deb"

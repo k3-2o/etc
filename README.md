@@ -12,5 +12,5 @@ cd ~/etc
 ./scripts/clis.sh             # install + verify tools from clis.txt
 ```
 
-Everything else (packages, scripts, rules, decisions) lives in the
-[design note](docs/design.md).
+Other scripts live in `scripts/`. See the [design note](docs/design.md).
+
