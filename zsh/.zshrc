@@ -68,3 +68,10 @@ yazi() { y "$@"; }
 export GH_TOKEN="$(cat "$HOME/.config/gh/token" 2>/dev/null)"
 
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
+
+# pi shell-follow (pi-move): cd to the session dir after pi exits
+pi() {
+  command pi "$@"
+  local f="$HOME/.pi/agent/exit-cwd"
+  [ -f "$f" ] && cd "$(cat "$f")"
+}

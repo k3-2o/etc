@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.10.0",
+  "lastChangelogVersion": "1.11.0",
   "tuiMode": "fullscreen",
   "defaultProvider": "freeinference",
   "defaultModel": "qwen4-35b-a3b",
@@ -11,7 +11,12 @@
     "../../.workspaces/projects/agent.d/packages/pi-semantic-edit",
     "../../.workspaces/projects/agent.d/packages/pi-shake",
     "../../.workspaces/projects/agent.d/packages/pi-secrets",
-    "../../.workspaces/projects/agent.d/packages/pi-move"
+    {
+      "source": "../../.workspaces/projects/agent.d/packages/pi-move",
+      "extensions": [
+        "+index.ts"
+      ]
+    }
   ],
   "cacheWarming": "streaming",
   "quietStartup": false,
@@ -37,7 +42,7 @@
     "{\"source\":\"../../.workspaces/projects/pi/pi-secrets\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"../../.workspaces/projects/pi/pi-wsearch\",\"scope\":\"user\"}": "0.7.0",
     "{\"source\":\"../../.workspaces/projects/pi/pi-context-view\",\"scope\":\"user\"}": "0.7.2",
-    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.9.0",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"../../.workspaces/projects/agent.d/packages/pi-wsearch\",\"scope\":\"user\"}": "0.7.0",
     "{\"source\":\"../../.workspaces/projects/agent.d/packages/pi-secrets\",\"scope\":\"user\"}": "0.5.0"
   },
