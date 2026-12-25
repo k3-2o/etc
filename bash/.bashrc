@@ -12,22 +12,19 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
 # pnpm
-export PNPM_HOME="/home/k2/.local/share/pnpm"
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 
-. "$HOME/.local/bin/env"
-. "$HOME/.cargo/env"
+[ -s "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+[ -s "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 # starship prompt
 eval "$(starship init bash)"
 
 export TESSDATA_PREFIX=~/.local/share/tessdata
-
-# Force IPv4 in Node via undici preload (--dns-result-order is buggy with fetch).
-export NODE_OPTIONS="--require=$HOME/.pi/agent/scripts/force-ipv4.cjs"
 
 # GH token from plain file (avoids keyring unlock prompt after reboot).
 export GH_TOKEN="$(cat "$HOME/.config/gh/token" 2>/dev/null)"

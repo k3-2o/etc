@@ -36,7 +36,6 @@ _fix_cursor() {
 }
 precmd_functions+=(_fix_cursor)
 
-export PATH="$HOME/.config/emacs/bin:$PATH"
 export EDITOR="nvim"
 export VISUAL="nvim"
 
@@ -44,9 +43,7 @@ export BUN_INSTALL="$HOME/.bun"
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 export PATH="$HOME/.local/bin:$BUN_INSTALL/bin:$PATH"
 
-export ANDROID_HOME="$HOME/Android"
-export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$HOME/.local/zig"
-export KUBECONFIG="$HOME/.kube/config"
+export PATH="$PATH:$HOME/.local/zig"
 
 export PATH="$HOME/.local/go/bin:$HOME/go/bin:$PATH"
 

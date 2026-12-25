@@ -54,6 +54,17 @@ for pkg in */; do
   echo "stowed: $pkg"
 done
 
+# land in zsh so the stowed config loads (guarded; effective next login)
+if command -v zsh >/dev/null && [[ "${SHELL:-}" != */zsh ]]; then
+  zsh_path="$(command -v zsh)"
+  if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+  if $SUDO chsh -s "$zsh_path" "$(id -un)"; then
+    echo "default shell -> $zsh_path (effective next login)"
+  else
+    echo "warn: could not set default shell to $zsh_path" >&2
+  fi
+fi
+
 if [ "$backed_up" -gt 0 ]; then
   echo "done. $backed_up file(s) backed up to $backup_dir"
 else

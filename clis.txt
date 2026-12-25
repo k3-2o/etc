@@ -42,6 +42,7 @@ webi:node@lts  bin=node
 
 # agents
 gh:earendil-works/pi
+gh:sst/opencode  filter=opencode-linux-x64.tar.gz
 gh:vercel-labs/fx
 
 # monitoring and info

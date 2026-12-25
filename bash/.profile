@@ -9,8 +9,8 @@ if [ -d "$HOME/bin" ] ; then
     PATH="$HOME/bin:$PATH"
 fi
 
-. "$HOME/.local/bin/env"
-. "$HOME/.cargo/env"
+[ -s "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+[ -s "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 # Neovim as default editor
 export EDITOR=nvim
